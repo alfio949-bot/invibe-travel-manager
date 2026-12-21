@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>InVibe Travel Manager</title>
+<meta name="theme-color" content="#0d4f4a">
+<style>
+  :root{
+    --bg:#f6f5f2;
+    --surface:#ffffff;
+    --ink:#10201f;
+    --ink-soft:#5b6b69;
+    --line:#e3e1db;
+    --teal:#0d5c55;
+    --teal-soft:#e6f2f0;
+    --amber:#b45309;
+    --amber-soft:#fdf3e3;
+    --red:#b42318;
+    --red-soft:#fdecea;
+    --green:#0f7a4f;
+    --green-soft:#e7f5ee;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,32,31,.04), 0 8px 24px -12px rgba(16,32,31,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 64px;}
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{
+    background:linear-gradient(135deg,#0d4f4a 0%,#0a6b60 55%,#12857a 100%);
+    color:#fff;
+    padding:22px 0 26px;
+    margin-bottom:-34px;
+  }
+  .topbar .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:0;}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0;}
+  .brand-mark{
+    width:44px;height:44px;border-radius:13px;flex:0 0 auto;
+    background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.25);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;
+  }
+  .brand-txt h1{font-size:19px;font-weight:800;letter-spacing:-.3px;line-height:1.15;}
+  .brand-txt p{font-size:12px;color:rgba(255,255,255,.72);font-weight:500;}
+  .conn{
+    margin-left:auto;display:flex;align-items:center;gap:7px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:600;
+    white-space:nowrap;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#7ef0c4;box-shadow:0 0 0 3px rgba(126,240,196,.22);}
+  .dot.off{background:#ffb4a8;box-shadow:0 0 0 3px rgba(255,180,168,.22);}
+
+  /* ---------- ACTION BAR ---------- */
+  .actions{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:12px;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    margin-bottom:22px;
+    position:relative;z-index:2;
+  }
+  .btn{
+    appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);
+    font:inherit;font-size:13px;font-weight:650;
+    padding:9px 14px;border-radius:10px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;
+    transition:transform .06s ease, background .15s ease, border-color .15s ease;
+    white-space:nowrap;
+  }
+  .btn:hover{background:#faf9f6;border-color:#d6d3cb;}
+  .btn:active{transform:translateY(1px);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn-primary{background:var(--teal);border-color:var(--teal);color:#fff;}
+  .btn-primary:hover{background:#0a4a44;border-color:#0a4a44;}
+  .btn-ghost{background:var(--teal-soft);border-color:#cfe5e1;color:#0a4a44;}
+  .btn-ghost:hover{background:#dbeeea;}
+  .btn-danger{background:var(--red-soft);border-color:#f6cfc9;color:var(--red);}
+  .btn-danger:hover{background:#fbdedb;}
+  .spacer{flex:1 1 auto;}
+  .hint{font-size:11.5px;color:var(--ink-soft);padding:0 4px;}
+
+  /* ---------- CARDS ---------- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .card-head{
+    padding:16px 18px;
+    border-bottom:1px solid var(--line);
+    display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;
+  }
+  .card-head h2{font-size:15.5px;font-weight:800;letter-spacing:-.2px;}
+  .card-head .sub{font-size:12px;color:var(--ink-soft);font-weight:500;margin-top:2px;}
+  .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--teal-soft);color:#0a4a44;
+    border:1px solid #cfe5e1;
+    padding:4px 10px;border-radius:999px;
+    font-size:11.5px;font-weight:700;letter-spacing:.2px;
+    white-space:nowrap;
+  }
+  .tag.grey{background:#f2f1ed;color:var(--ink-soft);border-color:var(--line);}
+
+  /* practice meta */
+  .meta{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:1px;background:var(--line);
+  }
+  .meta-item{background:#fff;padding:14px 18px;}
+  .meta-item .k{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-soft);}
+  .meta-item .v{font-size:15px;font-weight:750;margin-top:3px;word-break:break-word;}
+  .meta-item .v.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;letter-spacing:-.2px;}
+
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:16px 18px;}
+  .kpi{border:1px solid var(--line);border-radius:12px;padding:14px 15px;background:#fcfbf9;}
+  .kpi .k{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-soft);}
+  .kpi .v{font-size:22px;font-weight:800;letter-spacing:-.6px;margin-top:5px;font-variant-numeric:tabular-nums;}
+  .kpi.paid .v{color:var(--green);}
+  .kpi.rem .v{color:var(--amber);}
+
+  /* tables */
+  .tbl-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
+    color:var(--ink-soft);background:#faf9f6;padding:10px 14px;border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  tbody td{padding:11px 14px;border-bottom:1px solid #f0eee9;vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fcfbf9;}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:-.2px;}
+  .muted{color:var(--ink-soft);}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;}
+  .pill.ok{background:var(--green-soft);color:var(--green);}
+  .pill.part{background:var(--amber-soft);color:var(--amber);}
+  .pill.no{background:#f2f1ed;color:var(--ink-soft);}
+
+  /* participants */
+  .grid-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;}
+  .part{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .part-head{padding:15px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;}
+  .avatar{
+    width:38px;height:38px;border-radius:11px;flex:0 0 auto;
+    background:var(--teal-soft);color:#0a4a44;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;letter-spacing:-.3px;
+  }
+  .part-head .nm{font-size:14.5px;font-weight:800;letter-spacing:-.2px;}
+  .part-head .id{font-size:11px;color:var(--ink-soft);font-weight:600;}
+  .svc{padding:10px 16px;border-bottom:1px solid #f4f2ee;}
+  .svc-row{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:3px 0;}
+  .svc-row .code{color:var(--ink-soft);font-size:11px;font-weight:700;letter-spacing:.3px;}
+  .part-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);}
+  .part-tot div{background:#fcfbf9;padding:11px 14px;}
+  .part-tot .k{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-soft);}
+  .part-tot .v{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;}
+  .part-tot .v.g{color:var(--green);} .part-tot .v.a{color:var(--amber);}
+  .part table{font-size:12.5px;}
+  .part thead th{padding:8px 14px;}
+  .part tbody td{padding:9px 14px;}
+
+  /* empty */
+  .empty{padding:56px 24px;text-align:center;}
+  .empty .ico{font-size:38px;margin-bottom:10px;}
+  .empty h3{font-size:16px;font-weight:800;margin-bottom:6px;}
+  .empty p{font-size:13px;color:var(--ink-soft);max-width:420px;margin:0 auto 18px;}
+
+  /* toast */
+  #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:440px;}
+  .toast{
+    background:#10201f;color:#fff;padding:11px 16px;border-radius:11px;font-size:13px;font-weight:600;
+    box-shadow:0 10px 30px -8px rgba(0,0,0,.4);animation:tin .18s ease;
+    max-width:100%;
+  }
+  .toast.ok{background:#0f7a4f;}
+  .toast.err{background:#b42318;}
+  .toast.warn{background:#b45309;}
+  @keyframes tin{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  /* loading */
+  #loading{
+    position:fixed;inset:0;background:rgba(246,245,242,.72);backdrop-filter:blur(2px);
+    display:none;align-items:center;justify-content:center;z-index:9998;
+  }
+  #loading.on{display:flex;}
+  .spin{
+    width:34px;height:34px;border-radius:50%;
+    border:3px solid #d8d5cd;border-top-color:var(--teal);animation:sp .7s linear infinite;
+  }
+  @keyframes sp{to{transform:rotate(360deg);}}
+
+  .sect-title{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);margin:26px 2px 10px;}
+
+  @media(max-width:640px){
+    .brand-txt h1{font-size:17px;}
+    .conn{margin-left:0;order:3;}
+    .btn{font-size:12.5px;padding:8px 11px;}
+    .kpi .v{font-size:19px;}
+    .grid-parts{grid-template-columns:1fr;}
+    .actions{padding:10px;gap:7px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-mark">🌍</div>
+      <div class="brand-txt">
+        <h1>InVibe Travel Manager</h1>
+        <p>Gestione viaggi di gruppo · pratiche, quote e incassi</p>
+      </div>
+    </div>
+    <div class="conn"><span class="dot" id="conn-dot"></span><span id="conn-txt">Connessione…</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="actions">
+    <button class="btn btn-ghost" id="btn-json">📂 Carica JSON</button>
+    <button class="btn btn-primary" id="btn-demo-practice">⚡ Carica Prenotazione Demo</button>
+    <button class="btn btn-ghost" id="btn-csv">🏦 Carica CSV</button>
+    <button class="btn btn-primary" id="btn-demo-csv">💸 Importa Bonifici Demo</button>
+    <div class="spacer"></div>
+    <button class="btn btn-danger" id="btn-reset">🗑 Reset Database Demo</button>
+    <input type="file" id="file-json" accept=".json,application/json" style="display:none">
+    <input type="file" id="file-csv" accept=".csv,text/csv" style="display:none">
+  </div>
+
+  <div id="app"></div>
+
+</div>
+
+<div id="loading"><div class="spin"></div></div>
+<div id="toasts"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var API = "https://superagent-1958ad27.base44.app/functions/invibeData";
+
+  var DEMO_JSON = {
+    "practice_id": "CASE-1001",
+    "virtual_iban": "DEMO-IBAN-1001",
+    "destination": "Zante",
+    "turn": { "start_date": "2027-07-12", "end_date": "2027-07-19" },
+    "installments": [
+      { "number": 1, "percent": 40, "due_date": "2026-12-15" },
+      { "number": 2, "percent": 30, "due_date": "2027-02-15" },
+      { "number": 3, "percent": 30, "due_date": "2027-04-15" }
+    ],
+    "participants": [
+      { "participant_id": "P-001", "first_name": "Mario", "last_name": "Rossi",
+        "services": [
+          { "code": "PACKAGE", "name": "Pacchetto viaggio", "amount_eur": "350.00" },
+          { "code": "NAVETTA", "name": "Navetta", "amount_eur": "100.00" }
+        ] },
+      { "participant_id": "P-002", "first_name": "Giulia", "last_name": "Bianchi",
+        "services": [
+          { "code": "PACKAGE", "name": "Pacchetto viaggio", "amount_eur": "350.00" }
+        ] }
+    ]
+  };
+
+  var DEMO_CSV = "id_movimento,data,iban_virtuale,importo,causale\n" +
+                 "TX-001,2026-11-20,DEMO-IBAN-1001,150.00,CASE-1001 Mario Rossi\n" +
+                 "TX-002,2026-11-20,DEMO-IBAN-1001,100.00,CASE-1001 Giulia Bianchi";
+
+  var state = { practices:[], participants:[], services:[], installments:[], payments:[] };
+
+  /* ---------- utils ---------- */
+  function eur(n){
+    var v = Number(n) || 0;
+    return v.toLocaleString("it-IT", { minimumFractionDigits:2, maximumFractionDigits:2 }) + " \u20AC";
+  }
+  function dateIT(s){
+    if(!s) return "\u2014";
+    var p = String(s).split("-");
+    if(p.length !== 3) return String(s);
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function initials(name){
+    var parts = String(name || "?").trim().split(/\s+/);
+    var a = parts[0] ? parts[0].charAt(0) : "?";
+    var b = parts.length > 1 ? parts[parts.length-1].charAt(0) : "";
+    return (a + b).toUpperCase();
+  }
+  function r2(n){ return Math.round((Number(n)||0)*100)/100; }
+
+  function toast(msg, kind){
+    var box = document.getElementById("toasts");
+    var el = document.createElement("div");
+    el.className = "toast " + (kind || "");
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function(){ el.style.opacity = "0"; el.style.transition = "opacity .3s"; }, 3200);
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 3600);
+  }
+
+  function loading(on){
+    document.getElementById("loading").classList.toggle("on", !!on);
+  }
+
+  function setConn(ok, txt){
+    var dot = document.getElementById("conn-dot");
+    var t = document.getElementById("conn-txt");
+    dot.classList.toggle("off", !ok);
+    t.textContent = txt;
+  }
+
+  /* ---------- API ---------- */
+  function api(action, extra){
+    var payload = { action: action };
+    if(extra){ for(var k in extra){ if(Object.prototype.hasOwnProperty.call(extra,k)) payload[k] = extra[k]; } }
+    return fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function(res){
+      if(!res.ok) throw new Error("Errore server (HTTP " + res.status + ")");
+      return res.json();
+    }).then(function(data){
+      if(data && data.ok === false) throw new Error(data.error || "Operazione non riuscita");
+      return data;
+    });
+  }
+
+  function absorb(data){
+    state.practices    = data.practices    || [];
+    state.participants = data.participants || [];
+    state.services     = data.services     || [];
+    state.installments = data.installments || [];
+    state.payments     = data.payments     || [];
+    render();
+  }
+
+  function refresh(){
+    return api("state").then(function(d){
+      absorb(d);
+      setConn(true, "Database connesso");
+    }).catch(function(e){
+      setConn(false, "Offline");
+      toast(e.message, "err");
+    });
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    var app = document.getElementById("app");
+    try{
+      if(!state.practices.length){
+        app.innerHTML = emptyHtml();
+        return;
+      }
+      var html = "";
+      for(var i=0;i<state.practices.length;i++){
+        html += practiceHtml(state.practices[i]);
+      }
+      html += paymentsHtml();
+      app.innerHTML = html;
+    }catch(e){
+      app.innerHTML = '<div class="card"><div class="empty"><div class="ico">\u26A0\uFE0F</div><h3>Errore di visualizzazione</h3><p>' + esc(e.message) + '</p></div></div>';
+    }
+  }
+
+  function emptyHtml(){
+    return '<div class="card"><div class="empty">' +
+      '<div class="ico">\uD83E\uDDF3</div>' +
+      '<h3>Nessuna pratica caricata</h3>' +
+      '<p>Inizia con <strong>Carica Prenotazione Demo</strong> per creare la pratica CASE-1001 con due partecipanti, oppure importa un file JSON.</p>' +
+      '</div></div>';
+  }
+
+  function partsOf(practiceId){
+    return state.participants.filter(function(p){ return p.practice_id === practiceId; });
+  }
+  function svcsOf(participantId){
+    return state.services.filter(function(s){ return s.participant_id === participantId; });
+  }
+  function instsOf(participantId){
+    return state.installments
+      .filter(function(x){ return x.participant_id === participantId; })
+      .sort(function(a,b){ return Number(a.number) - Number(b.number); });
+  }
+
+  function practiceHtml(pr){
+    var parts = partsOf(pr.practice_id);
+    var quota = 0, paid = 0, rem = 0;
+    for(var i=0;i<parts.length;i++){
+      quota += Number(parts[i].total_quota) || 0;
+      paid  += Number(parts[i].paid_amount) || 0;
+      rem   += Number(parts[i].remaining_amount) || 0;
+    }
+
+    /* rate aggregate */
+    var rateAgg = {};
+    for(var j=0;j<parts.length;j++){
+      var list = instsOf(parts[j].id);
+      for(var k=0;k<list.length;k++){
+        var n = Number(list[k].number);
+        if(!rateAgg[n]) rateAgg[n] = { due:0, paid:0, rem:0, date: list[k].due_date };
+        rateAgg[n].due  += Number(list[k].amount) || 0;
+        rateAgg[n].paid += Number(list[k].paid_amount) || 0;
+        rateAgg[n].rem  += Number(list[k].remaining_amount) || 0;
+      }
+    }
+    var rateNums = Object.keys(rateAgg).map(Number).sort(function(a,b){return a-b;});
+
+    var rateRows = "";
+    for(var r=0;r<rateNums.length;r++){
+      var n2 = rateNums[r], ag = rateAgg[n2];
+      var pct = (quota > 0) ? Math.round((ag.due / quota) * 100) : 0;
+      rateRows += '<tr>' +
+        '<td><strong>Rata ' + n2 + '</strong> <span class="muted">(' + pct + '%)</span></td>' +
+        '<td class="muted">' + dateIT(ag.date) + '</td>' +
+        '<td class="num">' + eur(ag.due) + '</td>' +
+        '<td class="num" style="color:var(--green);font-weight:700;">' + eur(ag.paid) + '</td>' +
+        '<td class="num" style="color:var(--amber);font-weight:700;">' + eur(ag.rem) + '</td>' +
+        '</tr>';
+    }
+
+    var partsHtml = "";
+    for(var p=0;p<parts.length;p++){ partsHtml += participantHtml(parts[p]); }
+
+    return '<div class="card" style="margin-bottom:22px;">' +
+      '<div class="card-head">' +
+        '<div style="flex:1 1 240px;min-width:0;">' +
+          '<h2>Pratica ' + esc(pr.practice_id) + '</h2>' +
+          '<div class="sub">' + (pr.destination ? esc(pr.destination) : 'Destinazione non indicata') + ' · ' + parts.length + (parts.length === 1 ? ' partecipante' : ' partecipanti') + '</div>' +
+        '</div>' +
+        '<div class="tag">\uD83C\uDF34 ' + esc(pr.destination || '\u2014') + '</div>' +
+      '</div>' +
+
+      '<div class="meta">' +
+        '<div class="meta-item"><div class="k">Numero pratica</div><div class="v">' + esc(pr.practice_id) + '</div></div>' +
+        '<div class="meta-item"><div class="k">IBAN virtuale</div><div class="v mono">' + esc(pr.virtual_iban || '\u2014') + '</div></div>' +
+        '<div class="meta-item"><div class="k">Destinazione</div><div class="v">' + esc(pr.destination || '\u2014') + '</div></div>' +
+        '<div class="meta-item"><div class="k">Turno</div><div class="v">' + dateIT(pr.start_date) + ' \u2013 ' + dateIT(pr.end_date) + '</div></div>' +
+      '</div>' +
+
+      '<div class="kpis">' +
+        '<div class="kpi"><div class="k">Quota complessiva</div><div class="v">' + eur(quota) + '</div></div>' +
+        '<div class="kpi paid"><div class="k">Totale incassato</div><div class="v">' + eur(paid) + '</div></div>' +
+        '<div class="kpi rem"><div class="k">Totale residuo</div><div class="v">' + eur(rem) + '</div></div>' +
+      '</div>' +
+
+      '<div style="padding:0 18px 4px;"><div class="sect-title" style="margin:6px 0 8px;">Riepilogo rate complessive</div></div>' +
+      '<div class="tbl-wrap"><table>' +
+        '<thead><tr><th>Rata</th><th>Scadenza</th><th class="num">Dovuto</th><th class="num">Incassato</th><th class="num">Residuo</th></tr></thead>' +
+        '<tbody>' + rateRows +
+          '<tr style="background:#faf9f6;">' +
+            '<td><strong>Totale</strong></td><td></td>' +
+            '<td class="num"><strong>' + eur(quota) + '</strong></td>' +
+            '<td class="num" style="color:var(--green);"><strong>' + eur(paid) + '</strong></td>' +
+            '<td class="num" style="color:var(--amber);"><strong>' + eur(rem) + '</strong></td>' +
+          '</tr>' +
+        '</tbody>' +
+      '</table></div>' +
+
+      '<div style="padding:18px;">' +
+        '<div class="sect-title" style="margin:0 0 10px;">Partecipanti</div>' +
+        '<div class="grid-parts">' + partsHtml + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function participantHtml(pt){
+    var svcs = svcsOf(pt.id);
+    var insts = instsOf(pt.id);
+
+    var svcHtml = "";
+    if(!svcs.length){
+      svcHtml = '<div class="svc"><div class="svc-row muted">Nessun servizio registrato</div></div>';
+    }else{
+      svcHtml = '<div class="svc">';
+      for(var i=0;i<svcs.length;i++){
+        svcHtml += '<div class="svc-row">' +
+          '<span><span class="code">' + esc(svcs[i].code) + '</span> ' + esc(svcs[i].name) + '</span>' +
+          '<span style="font-weight:700;font-variant-numeric:tabular-nums;">' + eur(svcs[i].amount_eur) + '</span>' +
+        '</div>';
+      }
+      svcHtml += '</div>';
+    }
+
+    var rows = "";
+    for(var j=0;j<insts.length;j++){
+      var it = insts[j];
+      var rem = Number(it.remaining_amount) || 0;
+      var paidAmt = Number(it.paid_amount) || 0;
+      var pill = rem <= 0.004 ? '<span class="pill ok">Saldato</span>'
+                : (paidAmt > 0 ? '<span class="pill part">Parziale</span>' : '<span class="pill no">Da pagare</span>');
+      rows += '<tr>' +
+        '<td><strong>' + esc(it.number) + '</strong></td>' +
+        '<td class="muted">' + dateIT(it.due_date) + '</td>' +
+        '<td class="num">' + eur(it.amount) + '</td>' +
+        '<td class="num" style="color:var(--green);font-weight:700;">' + eur(paidAmt) + '</td>' +
+        '<td class="num" style="color:var(--amber);font-weight:700;">' + eur(rem) + '</td>' +
+        '<td>' + pill + '</td>' +
+      '</tr>';
+    }
+    if(!rows){
+      rows = '<tr><td colspan="6" class="muted">Nessuna rata generata</td></tr>';
+    }
+
+    return '<div class="part">' +
+      '<div class="part-head">' +
+        '<div class="avatar">' + esc(initials(pt.full_name)) + '</div>' +
+        '<div style="min-width:0;">' +
+          '<div class="nm">' + esc(pt.full_name) + '</div>' +
+          '<div class="id">' + esc(pt.external_id || '') + '</div>' +
+        '</div>' +
+      '</div>' +
+      svcHtml +
+      '<div class="part-tot">' +
+        '<div><div class="k">Quota</div><div class="v">' + eur(pt.total_quota) + '</div></div>' +
+        '<div><div class="k">Incassato</div><div class="v g">' + eur(pt.paid_amount) + '</div></div>' +
+        '<div><div class="k">Residuo</div><div class="v a">' + eur(pt.remaining_amount) + '</div></div>' +
+      '</div>' +
+      '<div class="tbl-wrap"><table>' +
+        '<thead><tr><th>Rata</th><th>Scadenza</th><th class="num">Dovuto</th><th class="num">Incassato</th><th class="num">Residuo</th><th>Stato</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table></div>' +
+    '</div>';
+  }
+
+  function paymentsHtml(){
+    var rows = "";
+    var list = state.payments.slice().sort(function(a,b){
+      var da = String(a.data || ""), db = String(b.data || "");
+      if(da === db) return String(b.id_movimento||"").localeCompare(String(a.id_movimento||""));
+      return db.localeCompare(da);
+    });
+    for(var i=0;i<list.length;i++){
+      var pm = list[i];
+      var pt = state.participants.filter(function(x){ return x.id === pm.participant_id; })[0];
+      rows += '<tr>' +
+        '<td class="mono">' + esc(pm.id_movimento) + '</td>' +
+        '<td>' + dateIT(pm.data) + '</td>' +
+        '<td class="mono">' + esc(pm.iban_virtuale || '\u2014') + '</td>' +
+        '<td>' + (pt ? esc(pt.full_name) : '<span class="muted">non attribuito</span>') + '</td>' +
+        '<td class="num" style="font-weight:750;">' + eur(pm.importo) + '</td>' +
+        '<td class="muted">' + esc(pm.causale || '') + '</td>' +
+      '</tr>';
+    }
+    if(!rows){
+      rows = '<tr><td colspan="6" class="muted" style="padding:22px 14px;text-align:center;">Nessun movimento bancario importato</td></tr>';
+    }
+
+    var tot = 0;
+    for(var k=0;k<list.length;k++){ tot += Number(list[k].importo) || 0; }
+
+    return '<div class="card">' +
+      '<div class="card-head">' +
+        '<div style="flex:1 1 220px;">' +
+          '<h2>Movimenti bancari attribuiti</h2>' +
+          '<div class="sub">' + list.length + (list.length === 1 ? ' movimento' : ' movimenti') + ' \u00B7 totale ' + eur(tot) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tbl-wrap"><table>' +
+        '<thead><tr><th>ID Movimento</th><th>Data</th><th>IBAN Virtuale</th><th>Partecipante attribuito</th><th class="num">Importo</th><th>Causale</th></tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table></div>' +
+    '</div>';
+  }
+
+  /* ---------- actions ---------- */
+  function doImportPractice(obj){
+    loading(true);
+    return api("importPractice", { practice: obj })
+      .then(function(d){
+        absorb(d);
+        toast(d.message || "Pratica importata", "ok");
+      })
+      .catch(function(e){ toast(e.message, "err"); })
+      .then(function(){ loading(false); });
+  }
+
+  function doImportCsv(text){
+    loading(true);
+    return api("importCsv", { csv: text })
+      .then(function(d){
+        absorb(d);
+        var msg = d.message || "Import CSV completato";
+        if(d.imported != null) msg += " \u2014 " + d.imported + " importati, " + d.skipped + " saltati";
+        toast(msg, d.unassigned ? "warn" : "ok");
+        if(d.details && d.details.length){
+          for(var i=0;i<d.details.length;i++){
+            var det = d.details[i];
+            if(det.esito && det.esito.indexOf("attribuito") === -1){
+              toast(det.id_movimento + ": " + det.esito, "warn");
+            }
+          }
+        }
+      })
+      .catch(function(e){ toast(e.message, "err"); })
+      .then(function(){ loading(false); });
+  }
+
+  function wire(){
+    document.getElementById("btn-demo-practice").addEventListener("click", function(){
+      doImportPractice(DEMO_JSON);
+    });
+
+    document.getElementById("btn-json").addEventListener("click", function(){
+      document.getElementById("file-json").click();
+    });
+
+    document.getElementById("file-json").addEventListener("change", function(ev){
+      var f = ev.target.files && ev.target.files[0];
+      if(!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        try{
+          var obj = JSON.parse(String(rd.result));
+          doImportPractice(obj);
+        }catch(e){
+          toast("JSON non valido: " + e.message, "err");
+        }
+        ev.target.value = "";
+      };
+      rd.onerror = function(){ toast("Impossibile leggere il file", "err"); };
+      rd.readAsText(f);
+    });
+
+    document.getElementById("btn-demo-csv").addEventListener("click", function(){
+      doImportCsv(DEMO_CSV);
+    });
+
+    document.getElementById("btn-csv").addEventListener("click", function(){
+      document.getElementById("file-csv").click();
+    });
+
+    document.getElementById("file-csv").addEventListener("change", function(ev){
+      var f = ev.target.files && ev.target.files[0];
+      if(!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        doImportCsv(String(rd.result));
+        ev.target.value = "";
+      };
+      rd.onerror = function(){ toast("Impossibile leggere il file", "err"); };
+      rd.readAsText(f);
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", function(){
+      if(!confirm("Vuoi davvero svuotare tutte le tabelle del database demo?\n\nPratiche, partecipanti, servizi, rate e movimenti verranno eliminati.")) return;
+      loading(true);
+      api("reset").then(function(d){
+        absorb(d);
+        toast(d.message || "Database svuotato", "ok");
+      }).catch(function(e){
+        toast(e.message, "err");
+      }).then(function(){ loading(false); });
+    });
+  }
+
+  /* ---------- boot ---------- */
+  function boot(){
+    try{
+      wire();
+      refresh();
+    }catch(e){
+      setConn(false, "Errore avvio");
+      toast("Errore avvio: " + e.message, "err");
+    }
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", boot);
+  }else{
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
